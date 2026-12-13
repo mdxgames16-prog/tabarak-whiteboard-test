@@ -11,13 +11,20 @@ body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--iv
 header{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:6px 12px}
 header img{height:28px;background:#fff;border-radius:5px;padding:1px 4px}
 header b{font-size:15px;font-weight:600}
-main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
 button{font-family:inherit;cursor:pointer}
-.big{display:block;width:100%;background:var(--cyan);color:#fff;border:0;border-radius:16px;padding:26px 12px;font-size:24px;font-weight:700;box-shadow:0 6px 18px #1fa6d83d}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--navy)}
+.big{display:block;width:100%;background:var(--cyan);color:#fff;border:0;border-radius:16px;padding:24px 12px;font-size:23px;font-weight:700;box-shadow:0 6px 18px #1fa6d83d}
 .big:active{transform:translateY(1px)}
+.big2{display:block;width:100%;margin-top:10px;background:var(--navy);color:#fff;border:0;border-radius:14px;padding:18px;font-size:19px;font-weight:700}
 .hint{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center;line-height:1.6}
 .hint b{color:var(--navy)}
-#live{margin-top:18px}
+.hint a{color:var(--navy)}
+select{width:100%;font-family:inherit;font-size:17px;padding:14px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.small{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+.small a{color:var(--navy)}
+#live{margin-top:4px}
 .timer{font-size:22px;font-weight:700;color:#c62828;text-align:center;font-variant-numeric:tabular-nums}
 .meter{margin:14px 0 0}
 .mlabel{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px}
@@ -26,20 +33,20 @@ button{font-family:inherit;cursor:pointer}
 #micBar{background:var(--cyan)}
 #sysBar{background:#1e8e3e}
 .stop{display:block;width:100%;margin-top:18px;background:#c62828;color:#fff;border:0;border-radius:14px;padding:18px;font-size:20px;font-weight:700}
-#result{margin-top:18px}
 #result audio{width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .row a,.row button{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:10px;padding:11px 16px;font-size:15px;text-decoration:none}
-.fail{margin-top:16px;font-size:15px;color:#c62828;text-align:center}
+.fail{margin-top:14px;font-size:15px;color:#c62828;text-align:center}
 .fail a{color:#c62828}
-details{margin-top:22px;font-size:14px;color:var(--muted)}
+details{margin-top:14px;font-size:14px;color:var(--muted)}
 details summary{cursor:pointer;font-size:14px;color:var(--muted)}
-details p{margin:8px 0;line-height:1.7}
+details p{margin:8px 0;line-height:1.8}
 details b{color:var(--navy)}
+ol.win{margin:6px 0;padding-inline-start:20px;font-size:14px;line-height:1.9}
 ul.diag{list-style:none;margin:8px 0;padding:0}
 ul.diag .ok{color:#1e8e3e}
 ul.diag .bad{color:#c62828}
-.tiny{margin-top:26px;text-align:center;font-size:12px;color:#9aa4ac}
+.tiny{margin-top:24px;text-align:center;font-size:12px;color:#9aa4ac}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -50,8 +57,31 @@ ul.diag .bad{color:#c62828}
 </header>
 
 <main>
-  <button id="bigBtn" class="big">🎧 سجّل صوت الطالب</button>
-  <p class="hint" id="hint">المتصفح هيسألك مرة واحدة: اختار <b>الشاشة كاملة</b> وعلّم على <b>مشاركة الصوت</b>.</p>
+  <section class="card">
+    <h2>الطريقة الأولى · من الشاشة</h2>
+    <button id="bigBtn" class="big">🎧 سجّل صوت الطالب</button>
+    <p class="hint">المتصفح هيسألك مرة واحدة: اختار <b>الشاشة كاملة</b> وعلّم على <b>مشاركة الصوت</b>.</p>
+  </section>
+
+  <section class="card">
+    <h2>الطريقة التانية · من جهاز الصوت</h2>
+    <select id="devSel"><option>بنجهّز اللستة…</option></select>
+    <button id="devBtn" class="big2">🎤 سجّل من الجهاز ده</button>
+    <p class="small" id="devNote"></p>
+    <details id="devHelp">
+      <summary>إزاي تشغّل Stereo Mix في ويندوز</summary>
+      <ol class="win">
+        <li>كليك يمين على أيقونة السماعة اللي جنب الساعة.</li>
+        <li>اختار «إعدادات الصوت» (Sound settings).</li>
+        <li>انزل لتحت الصفحة ودوس «إعدادات صوت إضافية» (More sound settings).</li>
+        <li>اختار تاب «تسجيل» (Recording).</li>
+        <li>كليك يمين في أي مكان فاضي في اللستة، وعلّم على «إظهار الأجهزة المتوقفة» (Show Disabled Devices).</li>
+        <li>لو ظهر <b>Stereo Mix</b>: كليك يمين عليه واختار «تمكين» (Enable).</li>
+        <li>ارجع للصفحة دي، وافتح اللستة من تاني — Stereo Mix هيبقى فيها.</li>
+      </ol>
+      <p>لو Stereo Mix مش موجود خالص على جهازك، متضيّعش وقت: سجّل المكالمة من الزوم نفسه (Record ← Record on this Computer)، أو خلّي الطالب يبعتلك تسجيل بصوته من تليفونه.</p>
+    </details>
+  </section>
 
   <div id="live" hidden>
     <div class="timer" id="timer">0:00</div>
@@ -78,10 +108,11 @@ ul.diag .bad{color:#c62828}
 
   <details id="help">
     <summary>لو حصلت مشكلة؟</summary>
-    <p><b>مفيش صوت من الطالب؟</b> يبقى «مشاركة الصوت» ماكانتش متعلّمة، أو اخترت «نافذة» بدل «الشاشة كاملة». لازم الشاشة الكاملة.</p>
+    <p><b>مفيش صوت من الطالب في الطريقة الأولى؟</b> يبقى «مشاركة الصوت» ماكانتش متعلّمة، أو اخترت «نافذة» بدل «الشاشة كاملة». جرّب الطريقة التانية.</p>
+    <p><b>الطريقة التانية بتسجّل صوتك انت بس؟</b> يبقى الجهاز اللي اخترته هو المايك. اختار Stereo Mix.</p>
+    <p><b>Stereo Mix مش في اللستة؟</b> شغّله من إعدادات الصوت (الخطوات في الطريقة التانية)، أو سجّل من الزوم نفسه.</p>
     <p><b>الصفحة بتقول المشاركة مش مدعومة؟</b> يبقى المتصفح قديم أو الصفحة على الموبايل. دي بتشتغل على كروم أو إيدج على الكمبيوتر.</p>
-    <p><b>صوت الطالب مسجّل مرتين وبيرن؟</b> انت بتسمعه من السماعة، فالمايك بياخده كمان. استخدم هيدفون.</p>
-    <p><b>الزرار مش بيفتح حاجة؟</b> اقفل الصفحة وافتحها تاني من نفس اللينك.</p>
+    <p><b>صوت مسجّل مرتين وبيرن؟</b> السماعة بتوصّل صوت الطالب للمايك. الهيدفون بيحل ده.</p>
     <ul class="diag" id="diag"></ul>
   </details>
 
@@ -92,12 +123,14 @@ ul.diag .bad{color:#c62828}
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
-  var bigBtn = $('#bigBtn'), stopBtn = $('#stopBtn'), live = $('#live'), result = $('#result');
-  var micBar = $('#micBar'), sysBar = $('#sysBar'), timer = $('#timer'), hint = $('#hint');
+  var bigBtn = $('#bigBtn'), devBtn = $('#devBtn'), devSel = $('#devSel'), devNote = $('#devNote');
+  var stopBtn = $('#stopBtn'), live = $('#live'), result = $('#result');
+  var micBar = $('#micBar'), sysBar = $('#sysBar'), timer = $('#timer');
   var player = $('#player'), dl = $('#dl'), again = $('#again');
   var diagList = $('#diag'), help = $('#help'), failLine = $('#failLine');
+  var devHelp = $('#devHelp');
 
-  var S = { ctx: null, dest: null, mic: null, disp: null, rec: null, chunks: [], t0: 0, tick: null, raf: null, buf: null, anMic: null, anSys: null, url: null };
+  var S = { ctx: null, dest: null, mic: null, stu: null, rec: null, chunks: [], t0: 0, tick: null, raf: null, buf: null, anMic: null, anStu: null, url: null };
 
   function fmt(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
   function isPhone() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
@@ -107,17 +140,15 @@ ul.diag .bad{color:#c62828}
     li.textContent = (ok ? '✓ ' : '✗ ') + text;
     diagList.appendChild(li);
   }
+  function setBusy(on) { bigBtn.disabled = on; devBtn.disabled = on; }
   function fail(text) {
     note(false, text);
     failLine.hidden = false;
-    help.open = true;
     live.hidden = true;
-    bigBtn.hidden = false;
-    bigBtn.disabled = false;
-    hint.hidden = false;
+    setBusy(false);
   }
   function level(an) {
-    if (!an) return 0;
+    if (!an || !S.buf) return 0;
     an.getByteTimeDomainData(S.buf);
     var sum = 0;
     for (var i = 0; i < S.buf.length; i++) { var v = (S.buf[i] - 128) / 128; sum += v * v; }
@@ -126,11 +157,11 @@ ul.diag .bad{color:#c62828}
   function loop() {
     S.raf = requestAnimationFrame(loop);
     micBar.style.width = Math.min(100, Math.round(level(S.anMic) * 170)) + '%';
-    sysBar.style.width = Math.min(100, Math.round(level(S.anSys) * 170)) + '%';
+    sysBar.style.width = Math.min(100, Math.round(level(S.anStu) * 170)) + '%';
   }
   function cleanup() {
-    [S.mic, S.disp].forEach(function (st) { if (st) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } }); });
-    S.mic = null; S.disp = null;
+    [S.mic, S.stu].forEach(function (st) { if (st) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } }); });
+    S.mic = null; S.stu = null;
     if (S.raf) { cancelAnimationFrame(S.raf); S.raf = null; }
     if (S.tick) { clearInterval(S.tick); S.tick = null; }
     micBar.style.width = '0%'; sysBar.style.width = '0%';
@@ -138,65 +169,149 @@ ul.diag .bad{color:#c62828}
   }
   function finish() { if (S.rec) { try { if (S.rec.state !== 'inactive') S.rec.stop(); } catch (e) { } } }
 
-  async function start() {
+  /* ---------- device list ---------- */
+  function isLoopback(label) {
+    return /stereo mix|ستيريو|what u hear|what you hear|cable output|loopback|wave out|monitor of|ميكس/i.test(label || '');
+  }
+  function setNote(found) {
+    devNote.textContent = '';
+    if (found) {
+      devNote.append('لقيت ', elStrong(found), ' في اللستة — دوس الزرار.');
+    } else {
+      devNote.append('مفيش Stereo Mix في اللستة؟ ');
+      var a = document.createElement('a');
+      a.href = '#devHelp'; a.textContent = 'شغّله من إعدادات الصوت';
+      a.addEventListener('click', function (e) { e.preventDefault(); devHelp.open = true; devHelp.scrollIntoView({ behavior: 'smooth' }); });
+      devNote.append(a, '.');
+    }
+  }
+  function elStrong(txt) {
+    var b = document.createElement('b');
+    b.textContent = txt;
+    return b;
+  }
+  async function fillDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    var devs = [];
+    try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) { return; }
+    var ins = devs.filter(function (d) { return d.kind === 'audioinput'; });
+    var keep = devSel.value;
+    devSel.textContent = '';
+    if (!ins.length) {
+      var o = document.createElement('option');
+      o.textContent = 'مفيش أجهزة صوت ظاهرة';
+      devSel.appendChild(o);
+      setNote(null);
+      return;
+    }
+    ins.forEach(function (d, i) {
+      var op = document.createElement('option');
+      op.value = d.deviceId;
+      op.textContent = d.label || ('ميكروفون ' + (i + 1));
+      devSel.appendChild(op);
+    });
+    var match = ins.filter(function (d) { return isLoopback(d.label); })[0];
+    if (keep && ins.some(function (d) { return d.deviceId === keep; })) devSel.value = keep;
+    else if (match) devSel.value = match.deviceId;
+    setNote(match ? match.label : null);
+  }
+  async function askMicPermission() {
+    try {
+      var s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach(function (t) { t.stop(); });
+    } catch (e) { }
+  }
+
+  /* ---------- recording ---------- */
+  async function start(mode) {
     diagList.textContent = '';
     failLine.hidden = true;
     result.hidden = true;
-    help.open = false;
-    bigBtn.disabled = true;
+    devHelp.open = false;
+    setBusy(true);
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder || !window.AudioContext) {
-      fail(isPhone() ? 'الصفحة مفتوحة على موبايل — دي بتشتغل على كمبيوتر' : 'المتصفح ده مش بيدعم المشاركة بالصوت');
+    if (!navigator.mediaDevices || !window.MediaRecorder || !window.AudioContext) {
+      fail(isPhone() ? 'الصفحة مفتوحة على موبايل — دي بتشتغل على كمبيوتر' : 'المتصفح ده مش بيدعم التسجيل');
       return;
     }
 
-    var disp;
-    try {
-      disp = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 1 },
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        systemAudio: 'include',
-        selfBrowserSurface: 'exclude'
+    var stuTracks = [];
+
+    if (mode === 'screen') {
+      if (!navigator.mediaDevices.getDisplayMedia) { fail('المتصفح ده مش بيدعم مشاركة الشاشة'); return; }
+      var disp;
+      try {
+        disp = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 1 },
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          systemAudio: 'include',
+          selfBrowserSurface: 'exclude'
+        });
+      } catch (err) {
+        fail((err && err.name === 'NotAllowedError') ? 'مشاركة الشاشة اتلغت' : 'مشاركة الشاشة ماشتغلتش — جرّب الطريقة التانية');
+        return;
+      }
+      S.stu = disp;
+      disp.getVideoTracks().forEach(function (t) {
+        try { t.applyConstraints({ frameRate: 1 }).catch(function () { }); } catch (e) { }
+        t.addEventListener('ended', finish);
       });
-    } catch (err) {
-      fail((err && err.name === 'NotAllowedError') ? 'مشاركة الشاشة اتلغت' : 'مشاركة الشاشة ماشتغلتش');
-      return;
+      stuTracks = disp.getAudioTracks();
+      if (!stuTracks.length) {
+        cleanup();
+        fail('المشاركة كانت من غير صوت — جرّب الطريقة التانية');
+        return;
+      }
+      note(true, 'صوت الطالب جاي من الشاشة');
+    } else {
+      var devId = devSel.value;
+      if (!devId) { fail('اختار جهاز من اللستة الأول'); return; }
+      try {
+        S.stu = await navigator.mediaDevices.getUserMedia({
+          audio: { deviceId: { exact: devId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+      } catch (err) {
+        fail('الجهاز ده ماشتغلش — جرّب جهاز تاني، أو شغّله من إعدادات الصوت');
+        return;
+      }
+      stuTracks = S.stu.getAudioTracks();
+      var picked = (devSel.options[devSel.selectedIndex] || {}).text || 'جهاز الصوت';
+      note(true, 'بنسجّل من: ' + picked);
     }
-    S.disp = disp;
-    disp.getVideoTracks().forEach(function (t) {
-      try { t.applyConstraints({ frameRate: 1 }).catch(function () { }); } catch (e) { }
-      t.addEventListener('ended', finish);
-    });
-    note(true, 'مشاركة الشاشة اشتغلت');
 
-    var sysTracks = disp.getAudioTracks();
-    if (!sysTracks.length) {
-      cleanup();
-      fail('المشاركة كانت من غير صوت — لازم «مشاركة الصوت»');
-      return;
-    }
-    note(true, 'صوت الطالب جاي');
-
+    /* his own voice */
     try {
       S.mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-      note(true, 'المايك شغال');
     } catch (err) {
-      note(false, 'المايك ممنوع — هنكمل بصوت الطالب بس');
+      S.mic = null;
     }
+    if (S.mic && S.stu) {
+      var idA = (S.mic.getAudioTracks()[0] || {}).getSettings ? S.mic.getAudioTracks()[0].getSettings().deviceId : '';
+      var idB = (S.stu.getAudioTracks()[0] || {}).getSettings ? S.stu.getAudioTracks()[0].getSettings().deviceId : '';
+      if (idA && idB && idA === idB) {
+        S.mic.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } });
+        S.mic = null;
+        note(true, 'نفس المايك — بنسجّله مرة واحدة');
+      }
+    }
+    note(!!S.mic, S.mic ? 'المايك شغال' : 'المايك مش داخل — هنكمل بصوت الطالب بس');
 
     var AC = window.AudioContext || window.webkitAudioContext;
     S.ctx = new AC();
     S.dest = S.ctx.createMediaStreamDestination();
+
+    var stuSrc = S.ctx.createMediaStreamSource(new MediaStream(stuTracks));
+    S.anStu = S.ctx.createAnalyser(); S.anStu.fftSize = 2048;
+    S.buf = new Uint8Array(S.anStu.fftSize);
+    stuSrc.connect(S.anStu); stuSrc.connect(S.dest);
+
+    S.anMic = S.ctx.createAnalyser(); S.anMic.fftSize = 2048;
     if (S.mic) {
       var micSrc = S.ctx.createMediaStreamSource(S.mic);
-      S.anMic = S.ctx.createAnalyser(); S.anMic.fftSize = 2048;
-      S.buf = new Uint8Array(S.anMic.fftSize);
       micSrc.connect(S.anMic); micSrc.connect(S.dest);
+    } else {
+      stuSrc.connect(S.anMic);
     }
-    var sysSrc = S.ctx.createMediaStreamSource(new MediaStream(sysTracks));
-    S.anSys = S.ctx.createAnalyser(); S.anSys.fftSize = 2048;
-    if (!S.buf) S.buf = new Uint8Array(S.anSys.fftSize);
-    sysSrc.connect(S.anSys); sysSrc.connect(S.dest);
 
     var opt = null;
     ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].forEach(function (m) {
@@ -212,8 +327,7 @@ ul.diag .bad{color:#c62828}
       S.rec = null;
       cleanup();
       live.hidden = true;
-      bigBtn.hidden = false;
-      bigBtn.disabled = false;
+      setBusy(false);
       if (!S.chunks.length) { fail('التسجيل طلع فاضي'); return; }
       if (S.url) URL.revokeObjectURL(S.url);
       S.url = URL.createObjectURL(new Blob(S.chunks, { type: type }));
@@ -226,17 +340,28 @@ ul.diag .bad{color:#c62828}
     S.t0 = Date.now();
     timer.textContent = '0:00';
     S.tick = setInterval(function () { timer.textContent = fmt(Math.floor((Date.now() - S.t0) / 1000)); }, 500);
-    hint.hidden = true;
     live.hidden = false;
-    bigBtn.hidden = true;
     loop();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  bigBtn.addEventListener('click', start);
+  bigBtn.addEventListener('click', function () { start('screen'); });
+  devBtn.addEventListener('click', async function () {
+    await askMicPermission();     /* so the list shows real device names */
+    await fillDevices();
+    start('device');
+  });
   stopBtn.addEventListener('click', finish);
-  again.addEventListener('click', function () { result.hidden = true; bigBtn.hidden = false; bigBtn.disabled = false; hint.hidden = false; });
+  again.addEventListener('click', function () { result.hidden = true; setBusy(false); });
   $('#openHelp').addEventListener('click', function (e) { e.preventDefault(); help.open = true; help.scrollIntoView({ behavior: 'smooth' }); });
   window.addEventListener('beforeunload', cleanup);
+
+  fillDevices();
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'microphone' }).then(function (p) {
+      if (p.state === 'granted') fillDevices();
+    }).catch(function () { });
+  }
 })();
 </script>
 </body>
