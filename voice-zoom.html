@@ -3,113 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تجربة · تسجيل صوت الطالب من الزوم | سبورة تبارك</title>
+<title>سجّل صوت الطالب | سبورة تبارك</title>
 <style>
-:root{--navy:#12304a;--cyan:#1fa6d8;--ivory:#f7f5ef;--line:#dcd7c9;--ink:#1e2a33;--muted:#6b7780;--ok:#1e8e3e;--bad:#c62828}
+:root{--navy:#12304a;--cyan:#1fa6d8;--ivory:#f7f5ef;--line:#dcd7c9;--ink:#1e2a33;--muted:#6b7780}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--ivory);color:var(--ink);line-height:1.7}
-header{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:8px 14px}
-header img{height:36px;background:#fff;border-radius:6px;padding:2px 6px}
-header b{font-size:17px}
-header span{font-size:12px;opacity:.8}
-main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
-.banner{background:#fff4d6;border:1px solid #e6c46a;border-radius:10px;padding:10px 12px;margin:14px 0;font-size:14px}
-.banner b{color:#8a5b00}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
-.card h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
-.card h3{margin:0 0 8px;font-size:15px;color:var(--navy)}
-ol.steps{margin:0;padding-inline-start:22px}
-ol.steps li{margin:6px 0;font-size:15px}
-.bigbtn{display:block;width:100%;background:var(--cyan);color:#fff;border:0;border-radius:14px;padding:18px 12px;font-size:20px;font-weight:700;cursor:pointer}
-.bigbtn:disabled{opacity:.55;cursor:default}
-.bigbtn.stop{background:#c62828}
-.timer{font-size:30px;font-weight:700;color:#c62828;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 4px}
-.meter{margin:10px 0}
-.meter .lbl{font-size:13px;color:var(--muted);margin-bottom:3px}
-.bar{height:16px;background:#eceae2;border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;width:0%;background:var(--cyan);transition:width .06s linear}
-.bar i.sys{background:#1e8e3e}
-#result audio{width:100%;margin:8px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;text-decoration:none}
-.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
-ul.diag{list-style:none;margin:0;padding:0;font-size:14px}
-ul.diag li{margin:5px 0}
-ul.diag .ok{color:var(--ok)}
-ul.diag .bad{color:var(--bad)}
-.note{font-size:12.5px;color:var(--muted)}
-.help p{margin:6px 0;font-size:14px}
-.help b{color:var(--navy)}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--ivory);color:var(--ink)}
+header{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:6px 12px}
+header img{height:28px;background:#fff;border-radius:5px;padding:1px 4px}
+header b{font-size:15px;font-weight:600}
+main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+button{font-family:inherit;cursor:pointer}
+.big{display:block;width:100%;background:var(--cyan);color:#fff;border:0;border-radius:16px;padding:26px 12px;font-size:24px;font-weight:700;box-shadow:0 6px 18px #1fa6d83d}
+.big:active{transform:translateY(1px)}
+.hint{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center;line-height:1.6}
+.hint b{color:var(--navy)}
+#live{margin-top:18px}
+.timer{font-size:22px;font-weight:700;color:#c62828;text-align:center;font-variant-numeric:tabular-nums}
+.meter{margin:14px 0 0}
+.mlabel{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.bar{height:30px;background:#e9e6dc;border-radius:15px;overflow:hidden}
+.bar i{display:block;height:100%;width:0%;border-radius:15px}
+#micBar{background:var(--cyan)}
+#sysBar{background:#1e8e3e}
+.stop{display:block;width:100%;margin-top:18px;background:#c62828;color:#fff;border:0;border-radius:14px;padding:18px;font-size:20px;font-weight:700}
+#result{margin-top:18px}
+#result audio{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row a,.row button{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:10px;padding:11px 16px;font-size:15px;text-decoration:none}
+.fail{margin-top:16px;font-size:15px;color:#c62828;text-align:center}
+.fail a{color:#c62828}
+details{margin-top:22px;font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;font-size:14px;color:var(--muted)}
+details p{margin:8px 0;line-height:1.7}
+details b{color:var(--navy)}
+ul.diag{list-style:none;margin:8px 0;padding:0}
+ul.diag .ok{color:#1e8e3e}
+ul.diag .bad{color:#c62828}
+.tiny{margin-top:26px;text-align:center;font-size:12px;color:#9aa4ac}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <img src="https://mdxgames16-prog.github.io/tabarak-whiteboard/img/logo.png" alt="" onerror="this.style.display='none'">
-  <div><b>سبورة تبارك أكاديمي</b><br><span>تجربة · تسجيل صوت الطالب من الزوم</span></div>
+  <b>سبورة تبارك</b>
 </header>
 
 <main>
-  <div class="banner">
-    <b>دي صفحة تجربة لوحدها.</b> السبورة بتاعتك زي ما هي، مفيش فيها أي تغيير، والصفحة دي مش بتلمس أي حاجة فيها.
+  <button id="bigBtn" class="big">🎧 سجّل صوت الطالب</button>
+  <p class="hint" id="hint">المتصفح هيسألك مرة واحدة: اختار <b>الشاشة كاملة</b> وعلّم على <b>مشاركة الصوت</b>.</p>
+
+  <div id="live" hidden>
+    <div class="timer" id="timer">0:00</div>
+    <div class="meter">
+      <div class="mlabel">صوتك</div>
+      <div class="bar"><i id="micBar"></i></div>
+    </div>
+    <div class="meter">
+      <div class="mlabel">الطالب</div>
+      <div class="bar"><i id="sysBar"></i></div>
+    </div>
+    <button id="stopBtn" class="stop">⏹ وقّف</button>
   </div>
 
-  <section class="card">
-    <h2>إزاي تجربها</h2>
-    <ol class="steps">
-      <li>افتح الزوم وخلي الطالب جاهز يقرأ.</li>
-      <li>دوس الزرار الكبير اللي تحت.</li>
-      <li>المتصفح هيسألك تشارك إيه: اختار <b>«الشاشة كاملة» (Entire Screen)</b>، وعلّم على <b>«مشاركة صوت النظام» (Share system audio)</b> اللي تحت، وبعدين دوس <b>«مشاركة» (Share)</b>.</li>
-      <li>لو سألك عن المايك، اختار <b>«سماح» (Allow)</b>.</li>
-      <li>اتكلم انت وخلي الطالب يقرأ. لو الشريطين اللي تحت اتحركوا، يبقى صوتكم الاتنين داخل في التسجيل.</li>
-      <li>دوس <b>«وقّف»</b> واسمعه.</li>
-    </ol>
-    <p class="note">المشاركة دي محلية على جهازك بس — مفيش حاجة بتترفع ولا بتتبعت لأي مكان.</p>
-  </section>
-
-  <section class="card">
-    <h2>التسجيل</h2>
-    <button id="bigBtn" class="bigbtn">🎧 سجّل صوت الطالب مع الزوم</button>
-
-    <div id="live" hidden>
-      <div class="timer" id="timer">0:00</div>
-      <div class="meter">
-        <div class="lbl">صوتك انت (المايك)</div>
-        <div class="bar"><i id="micBar"></i></div>
-      </div>
-      <div class="meter">
-        <div class="lbl">صوت الطالب (من الزوم)</div>
-        <div class="bar"><i id="sysBar" class="sys"></i></div>
-      </div>
-      <button id="stopBtn" class="bigbtn stop" style="margin-top:10px">⏹ وقّف التسجيل</button>
+  <div id="result" hidden>
+    <audio id="player" controls></audio>
+    <div class="row">
+      <button id="again">سجّل تاني</button>
+      <a id="dl" download="تسجيل-الطالب.webm">حمّل التسجيل</a>
     </div>
+  </div>
 
-    <div id="result" hidden>
-      <audio id="player" controls></audio>
-      <div class="row">
-        <a id="dl" class="btn" download="تسجيل-الطالب.webm">⬇ حمّل التسجيل</a>
-        <button id="again" class="btn alt">🔁 سجّل تاني</button>
-      </div>
-      <p class="note" id="resNote"></p>
-    </div>
-  </section>
+  <p class="fail" id="failLine" hidden>في حاجة مش مظبوطة — <a href="#help" id="openHelp">لو حصلت مشكلة؟</a></p>
 
-  <section class="card">
-    <h3>اللي الصفحة شافته</h3>
-    <ul class="diag" id="diag">
-      <li class="note">لسه مجربتش. دوس الزرار اللي فوق.</li>
-    </ul>
-  </section>
+  <details id="help">
+    <summary>لو حصلت مشكلة؟</summary>
+    <p><b>مفيش صوت من الطالب؟</b> يبقى «مشاركة الصوت» ماكانتش متعلّمة، أو اخترت «نافذة» بدل «الشاشة كاملة». لازم الشاشة الكاملة.</p>
+    <p><b>الصفحة بتقول المشاركة مش مدعومة؟</b> يبقى المتصفح قديم أو الصفحة على الموبايل. دي بتشتغل على كروم أو إيدج على الكمبيوتر.</p>
+    <p><b>صوت الطالب مسجّل مرتين وبيرن؟</b> انت بتسمعه من السماعة، فالمايك بياخده كمان. استخدم هيدفون.</p>
+    <p><b>الزرار مش بيفتح حاجة؟</b> اقفل الصفحة وافتحها تاني من نفس اللينك.</p>
+    <ul class="diag" id="diag"></ul>
+  </details>
 
-  <section class="card help">
-    <h3>لو حصلت مشكلة</h3>
-    <p><b>«مفيش صوت جاي من الزوم»</b> — يبقى «مشاركة صوت النظام» ماكانتش متعلّمة، أو انت اخترت «نافذة» بدل «الشاشة كاملة». كروم بيشارك الصوت مع الشاشة الكاملة أو مع تاب كروم بس، مش مع نافذة برنامج.</p>
-    <p><b>الصفحة بتقول إن المشاركة مش مدعومة</b> — يبقى المتصفح قديم، أو الصفحة مفتوحة على الموبايل. دي بتشتغل على كروم أو إيدج على الكمبيوتر.</p>
-    <p><b>صوت الطالب مسجّل مرتين وبيرن شوية</b> — انت بتسمعه من السماعة، فالمايك بياخده كمان. استخدم هيدفون وده هيختفي.</p>
-    <p><b>الزرار مش بيفتح أي حاجة</b> — اقفل الصفحة وافتحها تاني من نفس اللينك، وجرب.</p>
-  </section>
-
-  <p class="note">نسخة تجريبية v1 · لو التجربة دي اشتغلت على جهازك، الزرار ده هيتحط في السبورة جنب زرار التسجيل القديم، والقديم هيفضل زي ما هو.</p>
+  <p class="tiny">صفحة تجربة · السبورة بتاعتك زي ما هي</p>
 </main>
 
 <script>
@@ -117,21 +93,29 @@ ul.diag .bad{color:var(--bad)}
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var bigBtn = $('#bigBtn'), stopBtn = $('#stopBtn'), live = $('#live'), result = $('#result');
-  var micBar = $('#micBar'), sysBar = $('#sysBar'), timer = $('#timer');
-  var player = $('#player'), dl = $('#dl'), again = $('#again'), resNote = $('#resNote'), diagList = $('#diag');
+  var micBar = $('#micBar'), sysBar = $('#sysBar'), timer = $('#timer'), hint = $('#hint');
+  var player = $('#player'), dl = $('#dl'), again = $('#again');
+  var diagList = $('#diag'), help = $('#help'), failLine = $('#failLine');
 
-  var S = { ctx: null, dest: null, mic: null, disp: null, rec: null, chunks: [], t0: 0, tick: null, raf: null, buf: null, anMic: null, anSys: null, url: null, stoppedByUser: false };
+  var S = { ctx: null, dest: null, mic: null, disp: null, rec: null, chunks: [], t0: 0, tick: null, raf: null, buf: null, anMic: null, anSys: null, url: null };
 
-  function addDiag(ok, text, detail) {
-    var li = document.createElement('li');
-    li.className = ok ? 'ok' : 'bad';
-    li.textContent = (ok ? '✓ ' : '✗ ') + text + (detail ? ' — ' + detail : '');
-    diagList.appendChild(li);
-  }
-  function resetDiag() { diagList.textContent = ''; }
   function fmt(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
   function isPhone() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
-
+  function note(ok, text) {
+    var li = document.createElement('li');
+    li.className = ok ? 'ok' : 'bad';
+    li.textContent = (ok ? '✓ ' : '✗ ') + text;
+    diagList.appendChild(li);
+  }
+  function fail(text) {
+    note(false, text);
+    failLine.hidden = false;
+    help.open = true;
+    live.hidden = true;
+    bigBtn.hidden = false;
+    bigBtn.disabled = false;
+    hint.hidden = false;
+  }
   function level(an) {
     if (!an) return 0;
     an.getByteTimeDomainData(S.buf);
@@ -139,55 +123,33 @@ ul.diag .bad{color:var(--bad)}
     for (var i = 0; i < S.buf.length; i++) { var v = (S.buf[i] - 128) / 128; sum += v * v; }
     return Math.sqrt(sum / S.buf.length);
   }
-  function meterLoop() {
-    S.raf = requestAnimationFrame(meterLoop);
-    var m = level(S.anMic), s = level(S.anSys);
-    micBar.style.width = Math.min(100, Math.round(m * 160)) + '%';
-    sysBar.style.width = Math.min(100, Math.round(s * 160)) + '%';
+  function loop() {
+    S.raf = requestAnimationFrame(loop);
+    micBar.style.width = Math.min(100, Math.round(level(S.anMic) * 170)) + '%';
+    sysBar.style.width = Math.min(100, Math.round(level(S.anSys) * 170)) + '%';
   }
-
-  function cleanupStreams() {
-    [S.mic, S.disp].forEach(function (st) {
-      if (st) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } });
-    });
+  function cleanup() {
+    [S.mic, S.disp].forEach(function (st) { if (st) st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { } }); });
     S.mic = null; S.disp = null;
     if (S.raf) { cancelAnimationFrame(S.raf); S.raf = null; }
     if (S.tick) { clearInterval(S.tick); S.tick = null; }
     micBar.style.width = '0%'; sysBar.style.width = '0%';
     if (S.ctx) { try { S.ctx.close(); } catch (e) { } S.ctx = null; }
   }
-
-  function finish() {
-    if (!S.rec) return;
-    try { if (S.rec.state !== 'inactive') S.rec.stop(); } catch (e) { }
-  }
-
-  function showResult(blob) {
-    if (S.url) URL.revokeObjectURL(S.url);
-    S.url = URL.createObjectURL(blob);
-    player.src = S.url;
-    dl.href = S.url;
-    result.hidden = false;
-    live.hidden = true;
-    bigBtn.hidden = false;
-    bigBtn.disabled = false;
-    bigBtn.textContent = '🎧 سجّل تاني';
-    resNote.textContent = 'حجم التسجيل: ' + Math.round(blob.size / 1024) + ' كيلوبايت. التسجيل ده على جهازك بس.';
-  }
+  function finish() { if (S.rec) { try { if (S.rec.state !== 'inactive') S.rec.stop(); } catch (e) { } } }
 
   async function start() {
-    resetDiag();
+    diagList.textContent = '';
+    failLine.hidden = true;
     result.hidden = true;
+    help.open = false;
     bigBtn.disabled = true;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder || !window.AudioContext) {
-      addDiag(false, 'المتصفح ده مش بيدعم مشاركة صوت النظام');
-      addDiag(false, isPhone() ? 'الصفحة مفتوحة على موبايل — دي بتشتغل على كمبيوتر بكروم أو إيدج' : 'حدّث المتصفح أو استخدم كروم / إيدج على الكمبيوتر');
-      bigBtn.disabled = false;
+      fail(isPhone() ? 'الصفحة مفتوحة على موبايل — دي بتشتغل على كمبيوتر' : 'المتصفح ده مش بيدعم المشاركة بالصوت');
       return;
     }
 
-    /* 1) الشاشة + صوت النظام */
     var disp;
     try {
       disp = await navigator.mediaDevices.getDisplayMedia({
@@ -197,101 +159,84 @@ ul.diag .bad{color:var(--bad)}
         selfBrowserSurface: 'exclude'
       });
     } catch (err) {
-      var n = err && err.name;
-      if (n === 'NotAllowedError' || n === 'AbortError') addDiag(false, 'مشاركة الشاشة اتلغت', 'انت قفلت نافذة المشاركة');
-      else if (n === 'NotSupportedError') addDiag(false, 'المتصفح مش بيدعم مشاركة الشاشة بالصوت', n);
-      else addDiag(false, 'مشاركة الشاشة ماشتغلتش', (n || '') + ' ' + (err && err.message ? err.message : ''));
-      bigBtn.disabled = false;
+      fail((err && err.name === 'NotAllowedError') ? 'مشاركة الشاشة اتلغت' : 'مشاركة الشاشة ماشتغلتش');
       return;
     }
     S.disp = disp;
-    addDiag(true, 'مشاركة الشاشة اشتغلت');
-    try { disp.getVideoTracks().forEach(function (t) { t.applyConstraints({ frameRate: 1 }).catch(function () { }); }); } catch (e) { }
     disp.getVideoTracks().forEach(function (t) {
-      t.addEventListener('ended', function () { S.stoppedByUser = true; finish(); });
+      try { t.applyConstraints({ frameRate: 1 }).catch(function () { }); } catch (e) { }
+      t.addEventListener('ended', finish);
     });
+    note(true, 'مشاركة الشاشة اشتغلت');
 
     var sysTracks = disp.getAudioTracks();
     if (!sysTracks.length) {
-      addDiag(false, 'مفيش صوت جاي من الزوم', 'المشاركة كانت من غير صوت');
-      cleanupStreams();
-      bigBtn.disabled = false;
-      alert('المشاركة اشتغلت بس من غير صوت.\n\nلازم تختار «الشاشة كاملة» (Entire Screen) وتعلّم على «مشاركة صوت النظام» (Share system audio) اللي تحت في النافذة، وبعدين دوس «مشاركة».\n\nجرّب تاني.');
+      cleanup();
+      fail('المشاركة كانت من غير صوت — لازم «مشاركة الصوت»');
       return;
     }
-    addDiag(true, 'صوت النظام (الزوم) داخل في التسجيل');
+    note(true, 'صوت الطالب جاي');
 
-    /* 2) المايك */
     try {
       S.mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-      addDiag(true, 'المايك شغال');
+      note(true, 'المايك شغال');
     } catch (err) {
-      var mn = err && err.name;
-      if (mn === 'NotAllowedError' || mn === 'SecurityError') addDiag(false, 'المايك ممنوع', 'اختار «سماح» لما المتصفح يسأل');
-      else if (mn === 'NotFoundError') addDiag(false, 'مفيش مايك على الجهاز');
-      else addDiag(false, 'المايك ماشتغلتش', mn || '');
-      /* نكمل بصوت الزوم لوحده */
-      S.mic = null;
+      note(false, 'المايك ممنوع — هنكمل بصوت الطالب بس');
     }
 
-    /* 3) الخلط والتسجيل */
     var AC = window.AudioContext || window.webkitAudioContext;
     S.ctx = new AC();
     S.dest = S.ctx.createMediaStreamDestination();
-    S.buf = new Uint8Array(1024);
-
     if (S.mic) {
       var micSrc = S.ctx.createMediaStreamSource(S.mic);
-      S.anMic = S.ctx.createAnalyser(); S.anMic.fftSize = 2048; S.buf = new Uint8Array(S.anMic.fftSize);
-      micSrc.connect(S.anMic);
-      micSrc.connect(S.dest);
+      S.anMic = S.ctx.createAnalyser(); S.anMic.fftSize = 2048;
+      S.buf = new Uint8Array(S.anMic.fftSize);
+      micSrc.connect(S.anMic); micSrc.connect(S.dest);
     }
-    var sysStream = new MediaStream(sysTracks);
-    var sysSrc = S.ctx.createMediaStreamSource(sysStream);
+    var sysSrc = S.ctx.createMediaStreamSource(new MediaStream(sysTracks));
     S.anSys = S.ctx.createAnalyser(); S.anSys.fftSize = 2048;
-    sysSrc.connect(S.anSys);
-    sysSrc.connect(S.dest);
+    if (!S.buf) S.buf = new Uint8Array(S.anSys.fftSize);
+    sysSrc.connect(S.anSys); sysSrc.connect(S.dest);
 
     var opt = null;
     ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].forEach(function (m) {
       if (!opt && window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) opt = { mimeType: m };
     });
     try { S.rec = opt ? new MediaRecorder(S.dest.stream, opt) : new MediaRecorder(S.dest.stream); }
-    catch (e) { addDiag(false, 'التسجيل مش مدعوم على المتصفح ده'); cleanupStreams(); bigBtn.disabled = false; return; }
+    catch (e) { cleanup(); fail('التسجيل مش مدعوم على المتصفح ده'); return; }
 
     S.chunks = [];
     S.rec.ondataavailable = function (e) { if (e.data && e.data.size) S.chunks.push(e.data); };
     S.rec.onstop = function () {
       var type = (S.rec && S.rec.mimeType) || 'audio/webm';
       S.rec = null;
-      cleanupStreams();
-      if (S.chunks.length) {
-        addDiag(true, 'التسجيل خلص');
-        showResult(new Blob(S.chunks, { type: type }));
-      } else {
-        addDiag(false, 'التسجيل طلع فاضي');
-        live.hidden = true; bigBtn.hidden = false; bigBtn.disabled = false; bigBtn.textContent = '🎧 سجّل صوت الطالب مع الزوم';
-      }
+      cleanup();
+      live.hidden = true;
+      bigBtn.hidden = false;
+      bigBtn.disabled = false;
+      if (!S.chunks.length) { fail('التسجيل طلع فاضي'); return; }
+      if (S.url) URL.revokeObjectURL(S.url);
+      S.url = URL.createObjectURL(new Blob(S.chunks, { type: type }));
+      player.src = S.url; dl.href = S.url;
+      result.hidden = false;
+      note(true, 'التسجيل خلص');
     };
 
     S.rec.start(500);
     S.t0 = Date.now();
     timer.textContent = '0:00';
     S.tick = setInterval(function () { timer.textContent = fmt(Math.floor((Date.now() - S.t0) / 1000)); }, 500);
+    hint.hidden = true;
     live.hidden = false;
     bigBtn.hidden = true;
-    meterLoop();
+    loop();
   }
 
   bigBtn.addEventListener('click', start);
   stopBtn.addEventListener('click', finish);
-  again.addEventListener('click', function () { result.hidden = true; bigBtn.textContent = '🎧 سجّل صوت الطالب مع الزوم'; });
-  window.addEventListener('beforeunload', function () { cleanupStreams(); });
-
-  if (isPhone()) {
-    resetDiag();
-    addDiag(false, 'انت فاتح الصفحة من موبايل', 'التجربة دي محتاجة كمبيوتر بكروم أو إيدج');
-  }
+  again.addEventListener('click', function () { result.hidden = true; bigBtn.hidden = false; bigBtn.disabled = false; hint.hidden = false; });
+  $('#openHelp').addEventListener('click', function (e) { e.preventDefault(); help.open = true; help.scrollIntoView({ behavior: 'smooth' }); });
+  window.addEventListener('beforeunload', cleanup);
 })();
 </script>
 </body>
