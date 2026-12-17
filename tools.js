@@ -306,7 +306,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const xo = document.getElementById('btnXO'); if (xo) xo.onclick = xoModal;
   const mm = document.getElementById('btnMemory'); if (mm) mm.onclick = memoryModal;
 });
-
 /* ---------------- quick applause button: sound + short confetti ---------------- */
 function fxConfetti(ms) {
   ms = ms || 1000;

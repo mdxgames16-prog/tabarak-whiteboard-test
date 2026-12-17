@@ -65,7 +65,7 @@ const DB = {
 const META = window.QURAN_META;      // [n, ar name, en name, en meaning, count, type]
 const AYAT = window.QURAN_AYAT;      // [s, a, page, juz, uthmani, simple, english]
 const ayahIndex = new Map(); AYAT.forEach((r, i) => ayahIndex.set(r[0] + ':' + r[1], i));
-const normAr = (s) => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+const normAr = (s) => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF\u2060]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 let NORM = null;
 const TAFSIRS = [
   { slug: 'ar-tafsir-muyassar', name: 'التفسير الميسر (Al-Muyassar)', lang: 'ar', id: 38, by: 'Al-Tafsir al-Muyassar (concise Arabic tafsir)' },
@@ -245,7 +245,7 @@ function selectionInfo() {
   let ctx = { type: 'none', text };
   const ar = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest('.ar[data-key]');
   const tl = node.closest('.textLayer');
-  if (ar && !S.quran.tajweed) ctx = { type: 'quran', text, ar, range: r };
+  if (ar) ctx = { type: 'quran', text, ar, range: r };
   else if (tl) ctx = { type: 'pdf', text, page: tl.closest('.page'), range: r };
   return ctx;
 }
@@ -289,10 +289,70 @@ function addQuranHl(ctx, color) {
   S.qhl.push({ id: uid(), s, a, start, end, color, text: ar.textContent.slice(start, end) });
   DB.set('qhl', S.qhl); renderQuran(); if (S.tab === 'marks') renderTab(); toast('Highlighted');
 }
+/* Ayah highlight button: one tap highlights the whole ayah; a second tap removes every
+   highlight on that ayah (duplicates from the old double-tap included) and nothing else.
+   The ayah text, the page, the translation and the bookmarks are untouched. */
+function ayahHasHl(s, a) { return S.qhl.some(h => h.s === s && h.a === a); }
+function clearAyahHl(s, a) {
+  const n = S.qhl.length;
+  S.qhl = S.qhl.filter(h => !(h.s === s && h.a === a));
+  if (S.qhl.length !== n) DB.set('qhl', S.qhl);
+  renderQuran(); if (S.tab === 'marks') renderTab();
+}
+function hlAyahBtn(row) {
+  const s = row[0], a = row[1], has = ayahHasHl(s, a);
+  return el('button', {
+    class: has ? 'hlbtn on' : 'hlbtn',
+    title: has ? 'امسح الهايلايت · Remove the highlight' : 'ظلّل الآية · Highlight this ayah',
+    text: has ? 'Remove highlight' : 'Highlight ayah',
+    onclick: (e) => {
+      e.stopPropagation();
+      if (ayahHasHl(s, a)) { clearAyahHl(s, a); toast('Highlight removed'); return; }
+      S.qhl.push({ id: uid(), s, a, start: 0, end: row[4].length, color: '#ffe45e', text: row[4] });
+      DB.set('qhl', S.qhl); renderQuran(); if (S.tab === 'marks') renderTab();
+    }
+  });
+}
+/* The coloured (tajweed) text carries exactly the same characters as the plain text, so a
+   saved highlight lands on the same letters there too: the same qhl records drive both views.
+   In the coloured view the highlight is drawn as a background behind the coloured letters
+   (never over them) and slightly lighter, so the tajweed colours stay readable. */
+function softHl(c) {
+  const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return c;
+  const n = parseInt(m[1], 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.42)';
+}
+function tajHl(html, txt, hs) {
+  const on = new Array(txt.length).fill('');
+  hs.forEach(h => { const st = Math.max(0, h.start), en = Math.min(txt.length, h.end); for (let i = st; i < en; i++) if (!on[i]) on[i] = h.color; });
+  let out = '', off = 0;
+  const piece = (s, open, close) => {
+    let i = 0, res = '';
+    while (i < s.length) {
+      const c = on[off + i]; let j = i + 1;
+      while (j < s.length && on[off + j] === c) j++;
+      const t = s.slice(i, j);
+      res += c ? open + '<mark class="hl" style="background:' + softHl(c) + '">' + t + '</mark>' + close : open + t + close;
+      i = j;
+    }
+    off += s.length; return res;
+  };
+  const re = /<i class="([^"]+)">([^<]*)<\/i>/g; let last = 0, m;
+  while ((m = re.exec(html))) {
+    out += piece(html.slice(last, m.index), '', '');
+    out += piece(m[2], '<i class="' + m[1] + '">', '</i>');
+    last = re.lastIndex;
+  }
+  out += piece(html.slice(last), '', '');
+  return out;
+}
 function paintArabic(node, row) {
   const key = row[0] + ':' + row[1], txt = row[4];
-  if (S.quran.tajweed && window.QURAN_TAJ && window.QURAN_TAJ[key]) { node.innerHTML = window.QURAN_TAJ[key]; return; }
   const hs = S.qhl.filter(h => h.s === row[0] && h.a === row[1]).sort((x, y) => x.start - y.start);
+  if (S.quran.tajweed && window.QURAN_TAJ && window.QURAN_TAJ[key]) {
+    node.innerHTML = hs.length ? tajHl(window.QURAN_TAJ[key], txt, hs) : window.QURAN_TAJ[key];
+    return;
+  }
   let pos = 0; node.textContent = '';
   for (const h of hs) {
     const st = Math.max(h.start, pos), en = Math.min(h.end, txt.length); if (en <= st) continue;
@@ -307,10 +367,24 @@ const RECITERS = [   /* add more reciters here; id = audio edition on cdn.islami
   { id: 'ar.husary', name: 'محمود خليل الحصري · Husary' },
   { id: 'ar.minshawi', name: 'محمد صديق المنشاوي · Minshawi' },
   { id: 'ar.mahermuaiqly', name: 'ماهر المعيقلي · Al Muaiqly' },
+  /* المصحف المعلم (teaching recitation) is not on the islamic.network CDN. everyayah hosts it
+     per ayah as SSSAAA.mp3, so this reciter carries its own folder name instead of a CDN edition. */
+  { id: 'husary-muallim', name: 'محمود خليل الحصري (المعلم) · Husary al-Muallim', everyayah: 'Husary_Muallim_128kbps' },
+  /* الشيخ يقرأ الآية ثم يعيدها الطفل بعده (ترديد الأطفال) — same everyayah folder layout. */
+  { id: 'minshawi-kids', name: 'محمد صديق المنشاوي (المعلم) · مع ترديد الأطفال · Minshawi with children', everyayah: 'Minshawy_Teacher_128kbps' },
+  /* الحصري مع ترديد الأطفال: لا توجد نسخة آية آية على أي CDN معروف، فقط ملف مضغوط فيه 6236 ملف SSSAAA.mp3
+     على archive.org، وأرشيف يقدّم ملفات الزيب الواحد برابط مباشر. */
+  { id: 'husary-kids', name: 'محمود خليل الحصري (المعلم) · مع ترديد الأطفال · Husary with children',
+    archive: 'https://archive.org/download/s20261018eeeeeeeeeeee/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AD%D8%B5%D8%B1%D9%8A%20%D9%85%D8%B9%D9%84%D9%85%20%D8%AA%D8%B1%D8%AF%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B7%D9%81%D8%A7%D9%84%20%D9%85%D9%82%D8%B3%D9%85%20%D8%A2%D9%8A%D8%A7%D8%AA%20%D9%83%D8%A7%D9%85%D9%84%2064%20%D9%83%20%D8%A8.zip/' },
 ];
 const AYAH_GLOBAL = (() => { const start = [0]; META.forEach((m, i) => start[i + 1] = start[i] + m[4]); return (s, a) => start[s - 1] + a; })();
 let QA = { audio: null, key: null, loop: false };
-function ayahAudioUrl(s, a) { return 'https://cdn.islamic.network/quran/audio/128/' + (S.reciter || 'ar.alafasy') + '/' + AYAH_GLOBAL(s, a) + '.mp3'; }
+function ayahAudioUrl(s, a) {
+  const r = RECITERS.find(x => x.id === (S.reciter || 'ar.alafasy')) || RECITERS[0];
+  if (r.everyayah) return 'https://everyayah.com/data/' + r.everyayah + '/' + String(s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
+  if (r.archive) return r.archive + String(s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
+  return 'https://cdn.islamic.network/quran/audio/128/' + r.id + '/' + AYAH_GLOBAL(s, a) + '.mp3';
+}
 function paintAudioBtns() {
   $$('.ayah .playbtn').forEach(b => { const k = b.closest('.ayah').dataset.key; b.textContent = (QA.key === k && QA.audio && !QA.audio.paused) ? '⏸ إيقاف مؤقت' : '▶ استماع'; });
   $$('.loopbtn').forEach(b => b.classList.toggle('on', QA.loop));
@@ -344,12 +418,12 @@ function ayahCard(row, opts = {}) {
       el('button', { class: 'cardsbtn', title: 'Turn this ayah into word cards', text: '🃏 تحويلها لكلمات', onclick: (e) => { e.stopPropagation(); window.quranCards && window.quranCards([row]); } }),
       el('button', { class: 'cardsbtn', title: 'Turn the whole mushaf page of this ayah into word cards', text: '🃏 كل الصفحة', onclick: (e) => { e.stopPropagation(); window.quranCards && window.quranCards(AYAT.filter(r => r[2] === row[2])); } }),
       el('button', { text: 'Tafsir', onclick: (e) => { e.stopPropagation(); selectAyah(row[0], row[1]); switchTab('tafsir'); } }),
-      S.quran.tajweed ? '' : el('button', { text: 'Highlight ayah', onclick: (e) => { e.stopPropagation(); S.qhl.push({ id: uid(), s: row[0], a: row[1], start: 0, end: row[4].length, color: '#ffe45e', text: row[4] }); DB.set('qhl', S.qhl); renderQuran(); } }),
+      hlAyahBtn(row),
       el('button', { class: S.qbm.includes(key) ? 'bm' : '', text: S.qbm.includes(key) ? '★ Bookmarked' : '☆ Bookmark', onclick: (e) => { e.stopPropagation(); toggleBm(key); } }),
       opts.open ? el('button', { text: 'Open in surah', onclick: (e) => { e.stopPropagation(); gotoAyah(row[0], row[1]); } }) : ''));
   return card;
 }
-function loadTaj() { return new Promise((res, rej) => { if (window.QURAN_TAJ) return res(); const sc = document.createElement('script'); sc.src = 'data/tajweed-data.js?v=20261206c'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+function loadTaj() { return new Promise((res, rej) => { if (window.QURAN_TAJ) return res(); const sc = document.createElement('script'); sc.src = 'data/tajweed-data.js?v=20261208b'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
 function openQuran(taj) {
   taj = taj === true;
   const go = () => { S.quran.tajweed = taj; setView('quran'); renderQuran(); };
@@ -704,12 +778,76 @@ $('#restoreFile').onchange = async (e) => {
   } catch (err) { toast('Could not restore: ' + err.message, 5000); }
 };
 
+
+/* ---------- one-time migration of saved highlights to the Madinah (QPC Hafs) text ---------- */
+function hlClusters(t) {
+  const isMark = c => (c >= 0x064B && c <= 0x065F) || c === 0x0670 || c === 0x0640 || (c >= 0x06D6 && c <= 0x06ED) || c === 0x200C || c === 0x2060;
+  const cl = []; let cur = null;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    if (c === 0x20 || c === 0x00A0) { cl.push({ s: i, e: i + 1, letter: 0x20 }); cur = null; continue; }
+    if (isMark(c) && cur) { cur.e = i + 1; continue; }
+    cur = { s: i, e: i + 1, letter: c }; cl.push(cur);
+  }
+  return cl;
+}
+function hlFold(c) {
+  if (c === 0x622 || c === 0x623 || c === 0x625 || c === 0x671 || c === 0x672) return 0x627;
+  if (c === 0x649 || c === 0x626) return 0x64A;
+  if (c === 0x624) return 0x648;
+  if (c === 0x629) return 0x647;
+  return c;
+}
+function hlMapRange(oldT, newT, start, end) {
+  const oc = hlClusters(oldT), nc = hlClusters(newT);
+  if (oc.length !== nc.length) return null;
+  for (let i = 0; i < oc.length; i++) if (hlFold(oc[i].letter) !== hlFold(nc[i].letter)) return null;
+  const mapOff = off => {
+    for (let i = 0; i < oc.length; i++) {
+      if (off >= oc[i].s && off <= oc[i].e) return nc[i].s + Math.min(off - oc[i].s, nc[i].e - oc[i].s);
+    }
+    return null;
+  };
+  const s2 = mapOff(start), e2 = mapOff(end);
+  if (s2 === null || e2 === null || e2 <= s2) return null;
+  return [s2, e2];
+}
+async function migrateHighlightsToQpc() {
+  try {
+    if (localStorage.getItem('qhl_v2_qpc')) return;
+    const list = (S.qhl || []).slice();
+    if (!list.length) { localStorage.setItem('qhl_v2_qpc', 'none'); return; }
+    await new Promise((res, rej) => {
+      if (window.QURAN_V1) return res();
+      const sc = document.createElement('script');
+      sc.src = 'data/quran-old.js?v=20261208b'; sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+    const V1 = window.QURAN_V1 || []; const idx = new Map();
+    AYAT.forEach((r, i) => idx.set(r[0] + ':' + r[1], i));
+    const out = []; let kept = 0, dropped = 0;
+    for (const h of list) {
+      const i = idx.get(h.s + ':' + h.a);
+      if (i == null || !V1[i]) { dropped++; continue; }
+      const m = hlMapRange(V1[i], AYAT[i][4], h.start, h.end);
+      if (!m) { dropped++; continue; }
+      out.push(Object.assign({}, h, { start: m[0], end: m[1], text: AYAT[i][4].slice(m[0], m[1]) }));
+      kept++;
+    }
+    await DB.set('qhl_v1_backup', list);
+    S.qhl = out; await DB.set('qhl', out);
+    localStorage.setItem('qhl_v2_qpc', JSON.stringify({ kept, dropped, at: Date.now() }));
+    console.log('[quran] highlights migrated to the Madinah text: kept ' + kept + ', left out ' + dropped + '; original list saved under qhl_v1_backup');
+  } catch (e) { console.warn('[quran] highlight migration skipped', e); }
+}
+
 /* ---------- start ---------- */
 (async function init() {
   try { await DB.open(); } catch (e) { $('#welcome').append(el('p', { style: 'color:#a22', text: 'This browser blocked storage, so nothing can be saved: ' + e }));
     return; }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
   S.qhl = (await DB.get('qhl')) || []; S.qbm = (await DB.get('qbm')) || [];
+  await migrateHighlightsToQpc();
   S.tafsirSlug = (await DB.get('settings:tafsir')) || S.tafsirSlug;
   S.reciter = (await DB.get('settings:reciter')) || 'ar.alafasy';
   if (await DB.get('settings:hideTools')) document.body.classList.add('tools-hidden');
